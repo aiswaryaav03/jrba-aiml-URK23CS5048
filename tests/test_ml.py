@@ -7,6 +7,7 @@ import prep
 import tickets
 import train
 
+from pathlib import Path
 
 @pytest.fixture(scope="module")
 def customers():
@@ -105,3 +106,65 @@ def test_f1_harmonic_mean():
     assert ml_utils.f1(0.667, 0.5) == 0.572
 
     assert ml_utils.f1(0, 0) == 0.0
+
+# AI-assisted (ChatGPT), checked by me.
+
+# Test 12: Check churn rates by payment mode
+def test_churn_rate_by_payment_mode(customers):
+    rates = prep.churn_rate_by(customers, "payment_mode")
+
+    assert rates.to_dict() == pytest.approx({
+        "AutoPay": 15.9,
+        "Cash": 37.9,
+        "UPI": 23.8
+    })
+
+
+# Test 13: Check group fairness report
+def test_group_report():
+    report = train.group_report(
+        [1, 0, 0, 1, 1],
+        [1, 1, 0, 0, 1],
+        ["B", "A", "A", "B", "B"]
+    )
+
+    assert list(report.index) == ["A", "B"]
+    assert report.loc["A", "recall"] == 0.0
+    assert report.loc["B", "recall"] == pytest.approx(0.667)
+
+
+# Test 14: Check ticket prediction
+def test_predict_ticket_returns_plain_string():
+    df = pd.read_csv("data/tickets.csv")
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(df)
+
+    category, probability = tickets.predict_ticket(
+        model, "Net not working since morning"
+    )
+
+    assert category == "no_connection"
+    assert type(category) is str
+    assert 0.0 <= probability <= 1.0
+
+
+# Test 15: Check prep main output and generated files
+def test_prep_main_outputs(tmp_path, monkeypatch, capsys):
+    customers_path = Path("data/customers.csv").resolve()
+
+    monkeypatch.chdir(tmp_path)
+
+    result = prep.main([str(customers_path)])
+
+    captured = capsys.readouterr()
+
+    assert result == 0
+
+    assert captured.out.strip().splitlines() == [
+        "Raw rows: 621",
+        "Clean rows: 600",
+        "Churn rate: 26.3%",
+        "Missing avg_speed_mbps: 31"
+    ]
+
+    assert (tmp_path / "out" / "customers_clean.csv").is_file()
+    assert (tmp_path / "out" / "eda.png").is_file()

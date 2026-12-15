@@ -78,3 +78,13 @@ def test_split_and_scale_uses_training_data_only():
     assert a.mean(axis=0).tolist() == pytest.approx(
         [0.0, 0.0], abs=1e-6
     )
+
+# Bug 4: Test confusion matrix counts
+
+def test_confusion_counts():
+    y_true = [1, 0, 1, 1, 0, 0, 1, 0]
+    y_pred = [1, 0, 0, 1, 1, 0, 0, 0]
+
+    assert ml_utils.confusion_counts(
+        y_true, y_pred
+    ) == (3, 1, 2, 2)

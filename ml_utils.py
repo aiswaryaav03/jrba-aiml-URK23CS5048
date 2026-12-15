@@ -55,12 +55,26 @@ def confusion_counts(y_true, y_pred):
             tp += 1
         elif actual == 0 and predicted == 0:
             tn += 1
-        elif actual == 1 and predicted == 0:
-            fp += 1
-        else:
-            fn += 1
-    return tn, fp, fn, tp
+       
+def confusion_counts(y_true, y_pred):
+    """Return (tn, fp, fn, tp) for 0/1 labels."""
+    tn = fp = fn = tp = 0
 
+    for actual, predicted in zip(y_true, y_pred):
+
+        if actual == 1 and predicted == 1:
+            tp += 1
+
+        elif actual == 0 and predicted == 0:
+            tn += 1
+
+        elif actual == 1 and predicted == 0:
+            fn += 1
+
+        else:
+            fp += 1
+
+    return tn, fp, fn, tp
 
 def precision_recall(y_true, y_pred):
     """precision = TP / (TP + FP), recall = TP / (TP + FN). Use 0.0 when the bottom is 0."""

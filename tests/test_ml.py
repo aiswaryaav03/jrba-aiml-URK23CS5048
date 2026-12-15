@@ -21,7 +21,10 @@ def test_clean_customers_row_count(customers):
 
 def test_threshold_equal_counts_as_churn():
     assert ml_utils.apply_threshold([0.5]) == [1]
-
+def test_threshold_custom_value():
+    assert ml_utils.apply_threshold(
+        [0.3, 0.29], 0.3
+    ) == [1, 0]
 
 def test_clean_text():
     assert tickets.clean_text(
